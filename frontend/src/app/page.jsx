@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styles from "./page.module.css";
+import { useAuth } from "../context/AuthContext";
 import cat1 from "../assets/images/cat1.jpeg";
 import cat2 from "../assets/images/cat2.jpeg";
 import cat3 from "../assets/images/cat3.jpeg";
@@ -13,16 +14,24 @@ import g20Logo from "../assets/images/g20.png";
 import logo from "../assets/images/lgog.png";
 import nicLogo from "../assets/images/nic.png";
 import pmImage from "../assets/images/pm.png";
+import modi1 from "../assets/modi/modi1.jpg";
+import modi2 from "../assets/modi/modi2.jpeg";
+import modi3 from "../assets/modi/modi3.jpg";
+import modi4 from "../assets/modi/modi4.jpeg";
+import modi5 from "../assets/modi/modi5.jpeg";
+import modi6 from "../assets/modi/modi6.jpeg";
+import modi7 from "../assets/modi/modi7.jpeg";
+import modi8 from "../assets/modi/modi8.jpeg";
 
 const members = [
-  ["नेहा", 24, "जयपुर, RJ", "#f8c1d8"],
-  ["सिमरन", 23, "चंडीगढ़", "#ffd4e5"],
-  ["रिया", 22, "लखनऊ, UP", "#ffc0dd"],
-  ["आयशा", 25, "मुंबई, MH", "#f5b1d1"],
-  ["कृतिका", 24, "दिल्ली", "#ffd9eb"],
-  ["पूजा", 23, "बेंगलुरु, KA", "#f2bfd4"],
-  ["अंजलि", 26, "हैदराबाद, TG", "#ffcce5"],
-  ["मेघा", 24, "पुणे, MH", "#f7c4dc"],
+  { hi: "नेहा", hinglish: "Neha", age: 24, hiCity: "जयपुर, RJ", hinglishCity: "Jaipur, RJ", color: "#f8c1d8" },
+  { hi: "सिमरन", hinglish: "Simran", age: 23, hiCity: "चंडीगढ़", hinglishCity: "Chandigarh", color: "#ffd4e5" },
+  { hi: "रिया", hinglish: "Riya", age: 22, hiCity: "लखनऊ, UP", hinglishCity: "Lucknow, UP", color: "#ffc0dd" },
+  { hi: "आयशा", hinglish: "Ayesha", age: 25, hiCity: "मुंबई, MH", hinglishCity: "Mumbai, MH", color: "#f5b1d1" },
+  { hi: "कृतिका", hinglish: "Kritika", age: 24, hiCity: "दिल्ली", hinglishCity: "Delhi", color: "#ffd9eb" },
+  { hi: "पूजा", hinglish: "Pooja", age: 23, hiCity: "बेंगलुरु, KA", hinglishCity: "Bengaluru, KA", color: "#f2bfd4" },
+  { hi: "अंजलि", hinglish: "Anjali", age: 26, hiCity: "हैदराबाद, TG", hinglishCity: "Hyderabad, TG", color: "#ffcce5" },
+  { hi: "मेघा", hinglish: "Megha", age: 24, hiCity: "पुणे, MH", hinglishCity: "Pune, MH", color: "#f7c4dc" },
 ];
 
 const notices = [
@@ -93,6 +102,9 @@ const copy = {
     search: "खोजें",
     reset: "रिसेट करें",
     deepLinks: "एडवांस सर्च | कोड द्वारा खोजें | प्रोफाइल आईडी से खोजें",
+    nestedOne: ["मुख्य विकल्प खोलें", "रिश्ता विभाग"],
+    nestedTwo: ["इसके अंदर दूसरा dropdown", "सुरक्षा जांच सेवा"],
+    nestedThree: ["तीसरा dropdown kyunki क्यों नहीं", "त्वरित सेवा"],
     newMembers: "नए सदस्य",
     viewAll: "सभी देखें",
     important: "महत्वपूर्ण सूचना",
@@ -175,6 +187,9 @@ const copy = {
     search: "Search karo",
     reset: "Reset karo",
     deepLinks: "Advanced Search | Code se khojo | Profile ID se khojo",
+    nestedOne: ["Main option kholo", "Rishta department"],
+    nestedTwo: ["Iske andar dusra dropdown", "Security check service"],
+    nestedThree: ["Teesra dropdown kyunki why not", "Quick service"],
     newMembers: "Naye Members",
     viewAll: "Sab dekho",
     important: "Important Notice",
@@ -244,8 +259,28 @@ const languageSteps = {
 };
 
 const popupCaptchaCode = "B4DD1E";
+const modiCaptchaImages = [modi1, modi2, modi3, modi4, modi5, modi6, modi7, modi8];
+const uselessPopups = [
+  "Cursor verified nahi hai. Mouse ko emotionally stable rakhein.",
+  "Kisi ne aapko dekha, par naam chhupa diya kyunki vibes.",
+  "Profile saving 99% par atak gayi. Ye feature hai.",
+  "Aapka pyaar secure hai, lekin UI bilkul nahi.",
+];
+const fakeLoadingMessages = [
+  "Loading rishte...",
+  "Consulting district-level vibe officer...",
+  "Matching kundli with browser history...",
+  "Downloading unnecessary government form...",
+];
+const notificationTexts = [
+  "1 नया fake visitor",
+  "3 pending approvals from cat committee",
+  "Premium reminder: paise do, confusion lo",
+  "System ne aapko suspiciously single mark kiya",
+];
 
 export default function Page() {
+  const { user, setUser } = useAuth();
   const [captcha, setCaptcha] = useState("B4DD1E");
   const [popup, setPopup] = useState("");
   const [matched, setMatched] = useState(12);
@@ -254,13 +289,96 @@ export default function Page() {
   const [languageReady, setLanguageReady] = useState(false);
   const [popupCaptcha, setPopupCaptcha] = useState("");
   const [activeNav, setActiveNav] = useState("होम");
+  const [loadingMessage, setLoadingMessage] = useState("");
+  const [confirmCount, setConfirmCount] = useState(0);
+  const [notifications, setNotifications] = useState(["System ready. User not ready."]);
+  const [adVisible, setAdVisible] = useState(true);
+  const [sideAdVisible, setSideAdVisible] = useState(true);
+  const [virusVisible, setVirusVisible] = useState(false);
+  const [password, setPassword] = useState("*********");
+  const [captchaModiIndex, setCaptchaModiIndex] = useState(0);
   const t = copy[language];
   const popupCaptchaPassed = popupCaptcha.toUpperCase() === popupCaptchaCode;
+  const captchaModiImage = modiCaptchaImages[captchaModiIndex];
 
   const captchaStatus = useMemo(() => {
     if (captcha.toUpperCase() === "B4DD1E") return t.captchaOk;
     return t.captchaBad;
   }, [captcha, t]);
+
+  const passwordRules = [
+    password.includes("दिल") || password.toLowerCase().includes("dil"),
+    password.length % 2 === 1,
+    /[0-9]/.test(password) && !password.includes("7"),
+    password !== password.toUpperCase(),
+  ];
+
+  useEffect(() => {
+    const savedLanguage = window.localStorage.getItem("baddie-samaj-language");
+    if (savedLanguage !== "hinglish") return undefined;
+    const timer = window.setTimeout(() => setLanguage("hinglish"), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!popup && !languageStep) return undefined;
+    const timer = window.setTimeout(() => {
+      setCaptchaModiIndex(Math.floor(Math.random() * modiCaptchaImages.length));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [languageStep, popup]);
+
+  useEffect(() => {
+    const popupTimer = window.setInterval(() => {
+      setPopupCaptcha("");
+      setPopup(uselessPopups[Math.floor(Math.random() * uselessPopups.length)]);
+    }, 24000);
+
+    const notificationTimer = window.setInterval(() => {
+      setNotifications((items) => [
+        notificationTexts[Math.floor(Math.random() * notificationTexts.length)],
+        ...items,
+      ].slice(0, 5));
+    }, 7000);
+
+    const redirectTimer = window.setInterval(() => {
+      const targets = ["login-zone", "search-zone", "member-zone", "notice-zone"];
+      const target = document.getElementById(targets[Math.floor(Math.random() * targets.length)]);
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 36000);
+
+    return () => {
+      window.clearInterval(popupTimer);
+      window.clearInterval(notificationTimer);
+      window.clearInterval(redirectTimer);
+    };
+  }, []);
+
+  function fakeLoad(message, after) {
+    setLoadingMessage(message);
+    window.setTimeout(() => {
+      setLoadingMessage("");
+      after?.();
+    }, 1200);
+  }
+
+  function demandConfirmation(message, after) {
+    if (confirmCount < 2) {
+      setConfirmCount((count) => count + 1);
+      doFakeAction(`${message} Confirmation ${confirmCount + 1}/3 required. Captcha bhi bharna padega.`);
+      return;
+    }
+
+    setConfirmCount(0);
+    after?.();
+  }
+
+  function confusingRedirect() {
+    const targets = ["login-zone", "search-zone", "member-zone", "notice-zone"];
+    const target = document.getElementById(targets[Math.floor(Math.random() * targets.length)]);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setNotifications((items) => ["Section loaded successfully.", ...items].slice(0, 5));
+  }
 
   function rotateCaptcha() {
     const cursed = ["B4DD1E", "R1ZZ99", "L0V3??", "S4MJ"];
@@ -277,6 +395,7 @@ export default function Page() {
 
   function handleLanguageChange() {
     if (language === "hinglish") {
+      window.localStorage.setItem("baddie-samaj-language", "hi");
       setLanguage("hi");
       setLanguageReady(false);
       setPopupCaptcha("");
@@ -285,6 +404,7 @@ export default function Page() {
     }
 
     if (languageReady) {
+      window.localStorage.setItem("baddie-samaj-language", "hinglish");
       setLanguage("hinglish");
       setLanguageReady(false);
       setPopupCaptcha("");
@@ -323,23 +443,85 @@ export default function Page() {
 
   return (
     <main className={styles.page}>
-      {popup ? (
-        <div className={styles.popup} role="status">
-          <button disabled={!popupCaptchaPassed} onClick={() => setPopup("")}>
-            {popupCaptchaPassed ? t.ok : "captcha pehle"}
-          </button>
-          <b>{t.systemTitle}</b>
-          <p>{popup}</p>
-          <div className={styles.popupCaptcha}>
-            <strong>Captcha: {popupCaptchaCode}</strong>
-            <input
-              value={popupCaptcha}
-              onChange={(event) => setPopupCaptcha(event.target.value)}
-              placeholder="yahi likho warna popup yahi rahega"
-            />
-            <small>{popupCaptchaPassed ? "verified. ab jao." : "type B4DD1E. haan har baar."}</small>
+      {loadingMessage ? (
+        <div className={styles.loadingOverlay}>
+          <div>
+            <b>{loadingMessage}</b>
+            <span>99%</span>
+            <small>Do not refresh. It will still not help.</small>
           </div>
         </div>
+      ) : null}
+
+      {popup ? (
+        <div className={styles.popupModal} role="dialog" aria-modal="true" aria-label={t.systemTitle}>
+          <div className={styles.popup} role="status">
+            <button className={styles.tinyClose} disabled={!popupCaptchaPassed} onClick={() => setPopup("")}>
+              x
+            </button>
+            <button disabled={!popupCaptchaPassed} onClick={() => setPopup("")}>
+              {popupCaptchaPassed ? t.ok : "captcha pehle"}
+            </button>
+            <b>{t.systemTitle}</b>
+            <p>{popup}</p>
+            <div className={styles.popupCaptcha}>
+              <Image className={styles.captchaModiImage} src={captchaModiImage} alt="Captcha verification officer" />
+              <strong>Captcha: {popupCaptchaCode}</strong>
+              <input
+                autoFocus
+                value={popupCaptcha}
+                onChange={(event) => setPopupCaptcha(event.target.value)}
+                placeholder="yahi likho warna popup yahi rahega"
+              />
+              <small>{popupCaptchaPassed ? "verified. ab jao." : "type B4DD1E. haan har baar."}</small>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {virusVisible ? (
+        <div className={styles.virusWarning}>
+          <button className={styles.tinyClose} onClick={() => setVirusVisible(false)}>x</button>
+          <h2>!!! VIRUS WARNING !!!</h2>
+          <p>3,48,992 love viruses found in your romantic cache.</p>
+          <button onClick={() => fakeLoad("Removing imaginary virus...", () => setVirusVisible(false))}>
+            Fix now
+          </button>
+          <button onClick={() => doFakeAction("You ignored virus. Virus now judging your playlist.")}>
+            Ignore safely
+          </button>
+        </div>
+      ) : null}
+
+      <div className={styles.notifications}>
+        {notifications.map((item, index) => (
+          <div className={styles.notificationItem} key={`${item}-${index}`}>
+            <button onClick={() => doFakeAction(item)}>
+              {item}
+            </button>
+            <button
+              aria-label="Close notification"
+              className={styles.notificationClose}
+              onClick={() => setNotifications((items) => items.filter((_, itemIndex) => itemIndex !== index))}
+            >
+              x
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {adVisible ? (
+        <aside className={styles.fakeAd}>
+          <div className={styles.adRibbon}>
+            <span>SPONSORED AD</span>
+            <button className={styles.adClose} onClick={() => setAdVisible(false)}>close ad</button>
+          </div>
+          <b>ADVERTISEMENT</b>
+          <p>Get 4 premium profile boosts with one verification recharge.</p>
+          <button onClick={() => fakeLoad("प्रचार सेवा खोली जा रही है...", () => doFakeAction("यह प्रचार आपके क्षेत्र में उपलब्ध नहीं है।"))}>
+            Claim now
+          </button>
+        </aside>
       ) : null}
 
       {activeLanguageStep ? (
@@ -349,6 +531,7 @@ export default function Page() {
             <h2>{activeLanguageStep.title}</h2>
             <p>{activeLanguageStep.body}</p>
             <div className={styles.languageCaptcha}>
+              <Image className={styles.captchaModiImage} src={captchaModiImage} alt="Captcha verification officer" />
               <b>Captcha before language drama: {popupCaptchaCode}</b>
               <input
                 value={popupCaptcha}
@@ -379,9 +562,9 @@ export default function Page() {
           <button className={styles.languageButton} onClick={handleLanguageChange}>
             {languageReady ? "finallyy bata change krdun ???" : t.langButton}
           </button>
-          <button>_</button>
-          <button>□</button>
-          <button>x</button>
+          <button onClick={() => doFakeAction("Minimize requested. Portal refused.")}>_</button>
+          <button onClick={() => setVirusVisible(true)}>□</button>
+          <button onClick={() => doFakeAction("Close button is decorative under section 404(b).")}>x</button>
         </div>
       </section>
 
@@ -423,7 +606,10 @@ export default function Page() {
             onClick={() => {
               setActiveNav(item);
               setPopupCaptcha("");
-              setPopup(`${item} ${t.navMsg}`);
+              fakeLoad("कृपया प्रतीक्षा करें...", () => {
+                setPopup(`${item} ${t.navMsg}`);
+                confusingRedirect();
+              });
             }}
           >
             {item}
@@ -433,12 +619,12 @@ export default function Page() {
 
       <section className={styles.iconNav}>
         {t.iconNav.map((item, index) => (
-          <button key={item}>
+          <button key={item} onClick={() => demandConfirmation(`${item} खोलना है?`, confusingRedirect)}>
             {item}
             {index === 2 || index === 3 || index === 4 ? <sup>{index * 3 + 3}</sup> : null}
           </button>
         ))}
-        <button className={styles.upload}>{t.upgrade}</button>
+        <button className={styles.upload} onClick={() => fakeLoad("अपग्रेड फॉर्म खोला जा रहा है...", () => doFakeAction("अपग्रेड हेतु अतिरिक्त सत्यापन प्रमाणपत्र आवश्यक है।"))}>{t.upgrade}</button>
         <button className={styles.premium} onClick={() => doFakeAction(t.premiumMsg)}>
           {t.premium}
         </button>
@@ -453,26 +639,47 @@ export default function Page() {
       </section>
 
       <section className={styles.portalGrid}>
-        <aside className={styles.leftRail}>
-          <Panel title={t.login}>
-            <label>{t.userId}</label>
-            <input defaultValue="baddie_queen_96" />
-            <label>{t.password}</label>
-            <input defaultValue="*********" />
-            <label>{t.captcha}</label>
-            <div className={styles.captchaRow}>
-              <b>{captcha}</b>
-              <button onClick={rotateCaptcha}>↻</button>
-            </div>
-            <input value={captchaStatus} readOnly />
-            <button className={styles.loginButton} onClick={() => doFakeAction(t.loginMsg)}>
-              {t.loginButton}
-            </button>
-            <div className={styles.loginLinks}>
-              <a>{t.forgot}</a>
-              <a>{t.newAccount}</a>
-            </div>
-          </Panel>
+        <aside className={styles.leftRail} id="login-zone">
+          {user ? (
+            <Panel title="kitnee khate banaye reee baba">
+              <div className={styles.loggedInBox}>
+                <b>{user.name || user.username}</b>
+                <span>@{user.username}</span>
+                <small>{user.randid ? `Randid: ${user.randid}` : "Randid committee pending"}</small>
+                <p>abhi ek khata login hai. aur banana hai to committee ko reason do.</p>
+                <button onClick={() => doFakeAction("Aapka khata count audit ke liye bhej diya gaya.")}>
+                  kitnee khate banaye reee baba
+                </button>
+                <button onClick={() => setUser(null)}>logout kar do</button>
+              </div>
+            </Panel>
+          ) : (
+            <Panel title={t.login}>
+              <label>{t.userId}</label>
+              <input defaultValue="baddie_queen_96" />
+              <label>{t.password}</label>
+              <input value={password} onChange={(event) => setPassword(event.target.value)} />
+              <ul className={styles.passwordRules}>
+                <li className={passwordRules[0] ? styles.ruleOk : ""}>दिल ya dil hona chahiye</li>
+                <li className={passwordRules[1] ? styles.ruleOk : ""}>Length odd honi chahiye, even feelings banned</li>
+                <li className={passwordRules[2] ? styles.ruleOk : ""}>Number ho, but 7 nahi kyunki unlucky</li>
+                <li className={passwordRules[3] ? styles.ruleOk : ""}>ALL CAPS mat chillaao</li>
+              </ul>
+              <label>{t.captcha}</label>
+              <div className={styles.captchaRow}>
+                <b>{captcha}</b>
+                <button onClick={rotateCaptcha}>↻</button>
+              </div>
+              <input value={captchaStatus} readOnly />
+              <button className={`${styles.loginButton} ${styles.movingButton}`} onClick={() => fakeLoad("लॉगिन पेज खोला जा रहा है...", () => { window.location.href = "/login"; })}>
+                {t.loginButton}
+              </button>
+              <div className={styles.loginLinks}>
+                <button onClick={() => doFakeAction("Password yaad karne ke liye captcha bharo.")}>{t.forgot}</button>
+                <button onClick={() => fakeLoad("नया खाता फॉर्म खोला जा रहा है...", () => { window.location.href = "/signup"; })}>{t.newAccount}</button>
+              </div>
+            </Panel>
+          )}
 
           <Panel title={t.stats}>
             <table>
@@ -492,7 +699,7 @@ export default function Page() {
           </Panel>
         </aside>
 
-        <section className={styles.content}>
+        <section className={styles.content} id="search-zone">
           <section className={styles.hero}>
             <div>
               <h2>{t.heroTitle}</h2>
@@ -504,6 +711,17 @@ export default function Page() {
           </section>
 
           <Panel title={t.searchTitle} blue>
+            <div className={styles.nestedDropdowns}>
+              <select onChange={() => doFakeAction("Outer dropdown selected. Inner dropdown felt ignored.")}>
+                {t.nestedOne.map((option) => <option key={option}>{option}</option>)}
+              </select>
+              <select onChange={() => setVirusVisible(true)}>
+                {t.nestedTwo.map((option) => <option key={option}>{option}</option>)}
+              </select>
+              <select onChange={confusingRedirect}>
+                {t.nestedThree.map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </div>
             <div className={styles.searchGrid}>
               <label>{t.iAm}<select><option>{t.boy}</option><option>{t.girl}</option></select></label>
               <label>{t.looking}<select><option>{t.girl}</option><option>{t.boy}</option></select></label>
@@ -516,30 +734,42 @@ export default function Page() {
               <label className={styles.checkOnly}><input type="checkbox" /> {t.photoOnly}</label>
             </div>
             <div className={styles.formActions}>
-              <button onClick={() => doFakeAction(t.searchMsg)}>{t.search}</button>
-              <button onClick={() => doFakeAction(t.resetMsg)}>{t.reset}</button>
+              <button className={styles.movingButton} onClick={() => fakeLoad(fakeLoadingMessages[Math.floor(Math.random() * fakeLoadingMessages.length)], () => doFakeAction(t.searchMsg))}>{t.search}</button>
+              <button onClick={() => demandConfirmation("क्या आप सचमुच रिसेट करना चाहते हैं?", () => doFakeAction(t.resetMsg))}>{t.reset}</button>
             </div>
             <div className={styles.deepLinks}>{t.deepLinks}</div>
           </Panel>
 
           <Panel title={t.newMembers} blue action={t.viewAll}>
-            <div className={styles.memberGrid}>
-              {members.map(([name, age, city, color], index) => (
-                <article key={name} className={styles.memberCard} onClick={() => doFakeAction(`${name} ${t.memberMsg}`)}>
-                  <i>NEW</i>
-                  <div className={styles.avatar} style={{ background: color }}>
-                    <span>{name[0]}</span>
-                  </div>
-                  <b>{name}, {age}</b>
-                  <small>{city}</small>
-                  {index === matched % members.length ? <em>MATCH</em> : null}
-                </article>
+            <div className={styles.horizontalTrap}>
+              {["Click mat karo", "Actually click karo", "Wrong way", "More matches", "No matches", "Scroll aur karo", "Secret button"].map((label) => (
+                <button key={label} onClick={() => fakeLoad("सेवा अनुरोध प्रोसेस हो रहा है...", confusingRedirect)}>
+                  {label}
+                </button>
               ))}
+            </div>
+            <div className={styles.memberGrid}>
+              {members.map((member, index) => {
+                const name = language === "hinglish" ? member.hinglish : member.hi;
+                const city = language === "hinglish" ? member.hinglishCity : member.hiCity;
+
+                return (
+                  <article key={member.hinglish} className={styles.memberCard} onClick={() => doFakeAction(`${name} ${t.memberMsg}`)}>
+                    <i>NEW</i>
+                    <div className={styles.avatar} style={{ background: member.color }}>
+                      <span>{name[0]}</span>
+                    </div>
+                    <b>{name}, {member.age}</b>
+                    <small>{city}</small>
+                    {index === matched % members.length ? <em>MATCH</em> : null}
+                  </article>
+                );
+              })}
             </div>
           </Panel>
         </section>
 
-        <aside className={styles.rightRail}>
+        <aside className={styles.rightRail} id="notice-zone">
           <Panel title={t.important} red>
             <ul>
               {notices.map((notice) => <li key={notice}>{notice}</li>)}
@@ -554,15 +784,23 @@ export default function Page() {
             <button onClick={() => doFakeAction(t.tipMsg)}>{t.readMore}</button>
           </Panel>
 
-          <Panel title={t.appDownload} blue>
-            <p>{t.appCopy}</p>
-            <div className={styles.storeRow}>
-              <button>{t.play}</button>
-              <button>{t.appStore}</button>
-            </div>
-          </Panel>
+          {sideAdVisible ? (
+            <Panel title="विज्ञापन / Sponsored" blue>
+              <div className={styles.sideAdBox}>
+                <div className={styles.adRibbon}>
+                  <span>ADVERTISEMENT</span>
+                  <button className={styles.adClose} onClick={() => setSideAdVisible(false)}>close ad</button>
+                </div>
+                <p>{t.appCopy}</p>
+                <div className={styles.storeRow}>
+                  <button onClick={() => fakeLoad("मोबाइल ऐप पैकेज तैयार हो रहा है...", () => setVirusVisible(true))}>{t.play}</button>
+                  <button onClick={() => fakeLoad("ऐप स्टोर सेवा खोली जा रही है...", () => doFakeAction("ऐप स्टोर हेतु अतिरिक्त हिंदी फॉर्म आवश्यक है।"))}>{t.appStore}</button>
+                </div>
+              </div>
+            </Panel>
+          ) : null}
 
-          <div className={styles.adMember}>
+          <div className={styles.adMember} id="member-zone">
             <div className={styles.avatar}><span>N</span></div>
             <b>नेहा, 24</b>
             <i>NEW</i>
@@ -573,11 +811,11 @@ export default function Page() {
       <footer className={styles.footer}>
         <b>भारत सरकार v1.0.0 (Beta)</b>
         <span>🇮🇳</span>
-        <a>{t.footerHome}</a>
-        <a>{t.about}</a>
-        <a>{t.privacy}</a>
-        <a>{t.terms}</a>
-        <a>{t.help}</a>
+        <button onClick={confusingRedirect}>{t.footerHome}</button>
+        <button onClick={() => doFakeAction("About Us अनुभाग फिलहाल रखरखाव में है।")}>{t.about}</button>
+        <button onClick={() => demandConfirmation("क्या आप गोपनीयता नीति खोलना चाहते हैं?", () => doFakeAction("गोपनीयता नीति सुरक्षा कारणों से सीमित दृश्य में है।"))}>{t.privacy}</button>
+        <button onClick={() => fakeLoad("984 नियम लोड हो रहे हैं...", () => doFakeAction("नियम व शर्तें सफलतापूर्वक संक्षिप्त रूप में उपलब्ध हैं।"))}>{t.terms}</button>
+        <button onClick={() => setVirusVisible(true)}>{t.help}</button>
         <strong>{t.toll}</strong>
         <small>{t.updated}</small>
       </footer>

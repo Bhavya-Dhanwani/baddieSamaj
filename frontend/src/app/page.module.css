@@ -1,11 +1,28 @@
 .page {
+  position: relative;
+  display: block;
   min-height: 100vh;
+  width: 100%;
+  min-width: 320px;
+  max-width: 100vw;
+  overflow-x: hidden;
   padding-top: 38px;
   color: #001c75;
   background: #f3f6ff;
   font-family: var(--font-pinlock), Arial, Helvetica, sans-serif;
   font-size: 14px;
   animation: portalColorDrama 10s steps(1, end) infinite;
+}
+
+.page::before {
+  position: fixed;
+  inset: 38px 0 0;
+  z-index: 6;
+  pointer-events: none;
+  content: "";
+  background: rgba(255, 0, 136, 0.14);
+  mix-blend-mode: multiply;
+  animation: portalColorWash 7s steps(1, end) infinite;
 }
 
 .windowBar,
@@ -31,6 +48,7 @@
   top: 0;
   left: 0;
   z-index: 2000;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -42,13 +60,15 @@
   background: linear-gradient(#064cff, #0024b7 48%, #021b8c);
   border: 2px solid #6fb4ff;
   box-shadow: inset 0 0 0 1px #00126b;
-  font-size: 20px;
-  font-family: var(--font-wondshe), var(--font-cheerful), sans-serif;
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1;
+  font-family: var(--font-cheerful), var(--font-pinlock), sans-serif;
 }
 
 .windowBar strong {
   min-width: 0;
   flex: 1;
+  line-height: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -73,24 +93,29 @@
   flex-wrap: nowrap;
   gap: 4px;
   margin-left: auto;
+  height: 100%;
 }
 
 .windowButtons button {
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
   border: 1px solid #fff;
   color: #fff;
   background: linear-gradient(#55a2ff, #0049e8);
   font-size: 18px;
   font-weight: 800;
+  line-height: 1;
+  padding: 0;
 }
 
 .windowButtons .languageButton {
   width: auto;
   min-width: 190px;
   max-width: 260px;
-  height: 28px;
+  height: 26px;
   padding: 0 10px;
   color: #001c75;
   background: linear-gradient(#fff700, #ffcf00);
@@ -112,6 +137,10 @@
   grid-template-columns: 0.86fr 1.08fr 1.3fr;
   gap: 10px;
   align-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   min-height: 192px;
   padding: 8px 14px;
   border: 1px solid #7ea1d5;
@@ -159,7 +188,7 @@
 .brand h1 {
   color: #df0070;
   font-family: var(--font-wondshe), Georgia, serif;
-  font-size: clamp(38px, 4vw, 56px);
+  font-size: clamp(34px, 3vw, 52px);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -226,6 +255,11 @@
 .iconNav {
   display: flex;
   align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .primaryNav {
@@ -236,6 +270,7 @@
 
 .primaryNav button {
   flex: 1;
+  min-width: max-content;
   min-height: 36px;
   border: 1px solid #fff;
   color: #fff;
@@ -312,6 +347,10 @@
   grid-template-columns: 150px 1fr 260px 260px;
   align-items: center;
   gap: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   min-height: 36px;
   border: 1px solid #87a8d7;
   background: #fff;
@@ -343,8 +382,12 @@
 
 .portalGrid {
   display: grid;
-  grid-template-columns: 320px 1fr 330px;
+  grid-template-columns: minmax(250px, 320px) minmax(0, 1fr) minmax(260px, 330px);
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 8px;
 }
 
@@ -354,9 +397,14 @@
   display: grid;
   align-content: start;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .panel {
+  min-width: 0;
+  max-width: 100%;
   border: 1px solid #7699cd;
   background: #fff;
 }
@@ -452,6 +500,27 @@
   justify-content: space-between;
   margin-top: 8px;
   font-weight: 900;
+}
+
+.loggedInBox {
+  display: grid;
+  gap: 8px;
+  color: #111;
+}
+
+.loggedInBox b {
+  color: #df0070;
+  font-size: 22px;
+}
+
+.loggedInBox span,
+.loggedInBox small,
+.loggedInBox p {
+  font-weight: 900;
+}
+
+.loggedInBox button {
+  min-height: 34px;
 }
 
 .panel table {
@@ -652,28 +721,54 @@
   text-align: center;
 }
 
+.popupModal {
+  position: fixed;
+  inset: 0;
+  z-index: 3700;
+  display: grid;
+  align-items: stretch;
+  justify-items: stretch;
+  padding: 0;
+  overflow-y: auto;
+  background:
+    repeating-linear-gradient(45deg, rgba(0, 36, 183, 0.42) 0 14px, rgba(223, 0, 112, 0.42) 14px 28px),
+    rgba(0, 0, 0, 0.48);
+  pointer-events: auto;
+}
+
 .popup {
   position: fixed;
-  top: 92px;
-  left: 50%;
+  inset: 0;
   z-index: 20;
-  width: min(520px, calc(100vw - 24px));
-  transform: translateX(-50%);
-  border: 3px solid #0024b7;
+  width: 100vw;
+  min-height: 100dvh;
+  overflow-y: auto;
+  transform: none;
+  border: 8px solid #0024b7;
   background: #fff;
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 4px #df0070;
+}
+
+.popupModal .popup {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  transform: none;
 }
 
 .popup b {
   display: block;
-  padding: 8px;
+  padding: 18px;
   color: #fff;
   background: #df0070;
+  font-size: clamp(28px, 5vw, 72px);
 }
 
 .popup p {
-  padding: 16px;
+  padding: clamp(22px, 4vw, 56px);
   color: #111;
+  font-size: clamp(24px, 4vw, 56px);
+  font-weight: 900;
 }
 
 .popup button {
@@ -684,6 +779,18 @@
   background: #fff;
   color: #8d0055;
   font-weight: 900;
+}
+
+.tinyClose {
+  width: 14px !important;
+  min-width: 14px !important;
+  height: 14px !important;
+  padding: 0 !important;
+  margin: 3px !important;
+  font-size: 9px !important;
+  line-height: 1 !important;
+  background: #ff3300 !important;
+  color: #fff !important;
 }
 
 .popup button:disabled,
@@ -699,11 +806,22 @@
   clear: both;
   display: grid;
   gap: 8px;
-  margin: 8px 14px 14px;
-  padding: 12px;
+  margin: 8px clamp(14px, 4vw, 56px) 28px;
+  padding: clamp(14px, 2vw, 28px);
   border: 3px dashed #df0070;
   background: #fff200;
   color: #111;
+}
+
+.captchaModiImage {
+  justify-self: center;
+  width: min(180px, 72vw);
+  height: 126px;
+  object-fit: cover;
+  border: 4px ridge #001c75;
+  background: #fff;
+  filter: saturate(1.25) contrast(1.08);
+  box-shadow: 5px 5px 0 #df0070;
 }
 
 .popupCaptcha strong {
@@ -722,6 +840,248 @@
 
 .popupCaptcha small {
   font-size: 13px;
+  font-weight: 900;
+}
+
+.loadingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.loadingOverlay div {
+  display: grid;
+  gap: 12px;
+  width: min(520px, 90vw);
+  padding: 28px;
+  border: 8px double #001c75;
+  background: #fff200;
+  color: #001c75;
+  text-align: center;
+  box-shadow: 12px 12px 0 #df0070;
+}
+
+.loadingOverlay b {
+  font-size: 36px;
+}
+
+.loadingOverlay span {
+  font-size: 58px;
+  font-weight: 900;
+}
+
+.virusWarning {
+  position: fixed;
+  top: 86px;
+  right: 22px;
+  z-index: 3200;
+  width: min(420px, calc(100vw - 24px));
+  padding: 16px;
+  border: 6px solid red;
+  background: #050505;
+  color: #2cff00;
+  box-shadow: 10px 10px 0 red;
+  text-align: center;
+}
+
+.virusWarning h2 {
+  color: red;
+  font-size: 34px;
+}
+
+.virusWarning button {
+  margin: 8px;
+  padding: 8px 12px;
+  border: 2px solid #2cff00;
+  background: #111;
+  color: #2cff00;
+  font-weight: 900;
+}
+
+.notifications {
+  position: fixed;
+  top: 48px;
+  right: 8px;
+  left: auto;
+  z-index: 900;
+  display: grid;
+  gap: 6px;
+  width: min(220px, calc(100vw - 16px));
+  pointer-events: none;
+}
+
+.notificationItem {
+  position: relative;
+  pointer-events: auto;
+}
+
+.notificationItem > button:first-child {
+  width: 100%;
+  pointer-events: auto;
+  padding: 7px 24px 7px 7px;
+  border: 2px solid #001c75;
+  background: #fff200;
+  color: #001c75;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 #df0070;
+  max-height: 44px;
+  overflow: hidden;
+}
+
+.notificationClose {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #f13010;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 2px 2px 0 #001c75;
+}
+
+.fakeAd {
+  position: fixed;
+  right: 14px;
+  bottom: 16px;
+  z-index: 1500;
+}
+
+.fakeAd {
+  width: 260px;
+  padding: 8px;
+  border: 5px solid #ff7a00;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.5) 0 8px, transparent 8px 16px),
+    #fff200;
+  color: #111;
+  box-shadow: 8px 8px 0 #001c75;
+}
+
+.fakeAd b {
+  display: block;
+  color: red;
+  font-size: 26px;
+  text-align: center;
+  text-decoration: underline;
+}
+
+.fakeAd p,
+.sideAdBox p {
+  padding: 8px;
+  border: 2px dotted #111;
+  background: #fff;
+  font-weight: 900;
+}
+
+.fakeAd button {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 2px solid #001c75;
+  background: #fff;
+  color: #001c75;
+  font-weight: 900;
+}
+
+.adRibbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 4px 6px;
+  border: 2px solid #111;
+  background: #111;
+  color: #fff200;
+  font-family: var(--font-wondshe), var(--font-cheerful), sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.adClose {
+  min-height: 24px !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  border: 1px solid #fff !important;
+  background: #ff3300 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+}
+
+.sideAdBox {
+  padding: 8px;
+  border: 4px solid #ff7a00;
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 242, 0, 0.75) 0 10px, rgba(255, 0, 136, 0.2) 10px 20px),
+    #fff9ce;
+}
+
+.passwordRules {
+  display: grid;
+  gap: 4px;
+  margin: -2px 0 8px 18px;
+  color: #b00020;
+  font-size: 12px;
+}
+
+.passwordRules li::marker {
+  content: "x ";
+}
+
+.passwordRules .ruleOk {
+  color: #00831d;
+}
+
+.passwordRules .ruleOk::marker {
+  content: "ok ";
+}
+
+.movingButton {
+  transition: transform 0.18s ease;
+}
+
+.movingButton:hover {
+  transform: translateX(58px) translateY(-10px) rotate(4deg);
+}
+
+.nestedDropdowns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 3px dotted #df0070;
+  background: #fff6cf;
+}
+
+.horizontalTrap {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 3px solid #df0070;
+  background: repeating-linear-gradient(90deg, #fff 0 24px, #ffe1f1 24px 48px);
+}
+
+.horizontalTrap button {
+  flex: 0 0 190px;
+  min-height: 48px;
+  border: 3px solid #001c75;
+  background: #fff200;
+  color: #001c75;
   font-weight: 900;
 }
 
@@ -859,6 +1219,24 @@
   }
 }
 
+@keyframes portalColorWash {
+  0% {
+    background: rgba(255, 0, 136, 0.13);
+  }
+  25% {
+    background: rgba(255, 242, 0, 0.18);
+  }
+  50% {
+    background: rgba(0, 76, 255, 0.13);
+  }
+  75% {
+    background: rgba(0, 255, 132, 0.16);
+  }
+  100% {
+    background: rgba(255, 0, 136, 0.13);
+  }
+}
+
 .footer {
   display: grid;
   grid-template-columns: auto auto repeat(5, auto) 1fr;
@@ -869,6 +1247,15 @@
   background: #0024b7;
   border-top: 2px solid #fff;
   font-weight: 900;
+}
+
+.footer button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 900;
+  text-decoration: underline;
 }
 
 .footer small {
@@ -946,5 +1333,338 @@
 
   .languageCat {
     height: 210px;
+  }
+}
+
+@media (min-width: 1201px) and (max-width: 1400px) {
+  .portalGrid {
+    grid-template-columns: 280px minmax(0, 1fr) 300px;
+  }
+
+  .memberGrid {
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+  }
+
+  .searchGrid {
+    grid-template-columns: repeat(3, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 1080px) {
+  .govHeader {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .ministry,
+  .brand {
+    justify-content: center;
+  }
+
+  .govLogos {
+    grid-template-columns: repeat(4, minmax(110px, 1fr));
+  }
+
+  .portalGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .rightRail,
+  .leftRail,
+  .content {
+    min-width: 0;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    text-align: center;
+  }
+
+  .hero h2 {
+    max-width: none;
+  }
+
+  .heroLogo {
+    width: min(320px, 90vw);
+  }
+
+  .notifications {
+    top: auto;
+    bottom: 86px;
+    width: min(290px, calc(100vw - 24px));
+  }
+}
+
+@media (max-width: 820px) {
+  .page {
+    padding-top: 92px;
+  }
+
+  .windowBar {
+    height: 92px;
+    align-content: start;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px;
+    font-size: 14px;
+  }
+
+  .windowBar strong {
+    order: 0;
+    flex: 1 1 calc(100% - 34px);
+    min-height: 24px;
+    display: block;
+    padding-top: 3px;
+  }
+
+  .clockDot {
+    order: 0;
+    flex: 0 0 22px;
+  }
+
+  .windowButtons {
+    order: 1;
+    width: 100%;
+    height: 34px;
+    justify-content: flex-end;
+  }
+
+  .windowButtons .languageButton {
+    min-width: 160px;
+    max-width: calc(100vw - 116px);
+  }
+
+  .primaryNav,
+  .iconNav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+
+  .primaryNav button,
+  .iconNav button,
+  .upload,
+  .premium,
+  .loginStamp {
+    flex: 0 0 auto;
+    min-width: 132px;
+  }
+
+  .upload {
+    margin-left: 0;
+  }
+
+  .alertBar {
+    grid-template-columns: 1fr;
+  }
+
+  .alertBar b,
+  .alertBar marquee,
+  .alertBar span {
+    min-height: 34px;
+  }
+
+  .govLogos {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .govLogoImage {
+    height: 86px;
+  }
+
+  .pmImage {
+    height: 128px;
+  }
+
+  .nestedDropdowns,
+  .searchGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .memberGrid {
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+  }
+
+  .popup {
+    width: 100vw;
+    min-height: 100dvh;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  .fakeAd {
+    right: 8px;
+    bottom: 8px;
+    width: min(260px, calc(100vw - 16px));
+  }
+
+  .virusWarning {
+    top: 96px;
+    right: 8px;
+    width: min(390px, calc(100vw - 16px));
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+  }
+
+  .footer {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding-top: 108px;
+    font-size: 13px;
+  }
+
+  .windowBar {
+    height: 108px;
+  }
+
+  .windowButtons {
+    justify-content: flex-start;
+  }
+
+  .windowBar strong {
+    flex-basis: calc(100% - 32px);
+    font-size: 13px;
+  }
+
+  .windowButtons .languageButton {
+    min-width: 150px;
+    max-width: calc(100vw - 110px);
+    font-size: 14px;
+  }
+
+  .govHeader {
+    padding: 8px;
+  }
+
+  .ministry,
+  .brand {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .emblem {
+    width: 58px;
+    height: 82px;
+  }
+
+  .logoSeal {
+    width: 118px;
+    height: 118px;
+  }
+
+  .brand h1 {
+    font-size: 38px;
+  }
+
+  .brand p,
+  .brand b,
+  .brand small {
+    font-size: 14px;
+  }
+
+  .govLogos {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .govLogoImage {
+    height: 64px;
+  }
+
+  .pmImage {
+    height: 100px;
+  }
+
+  .portalGrid {
+    padding: 6px;
+  }
+
+  .hero {
+    padding: 14px;
+  }
+
+  .hero h2 {
+    font-size: 30px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+
+  .heroLogo {
+    width: 100%;
+    height: 130px;
+  }
+
+  .memberGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .storeRow,
+  .formActions,
+  .languageChoices {
+    flex-direction: column;
+  }
+
+  .formActions button,
+  .languageChoices button {
+    width: 100%;
+    max-width: none;
+  }
+
+  .horizontalTrap button {
+    flex-basis: 150px;
+  }
+
+  .notifications {
+    left: 6px;
+    right: 6px;
+    bottom: 78px;
+    width: auto;
+  }
+
+  .fakeAd {
+    font-size: 12px;
+  }
+
+  .languageOverlay {
+    padding: 108px 10px 20px;
+  }
+
+  .languageMadness {
+    width: 94vw;
+    padding: 12px;
+    border-width: 5px;
+    box-shadow: 6px 6px 0 #df0070, -4px -4px 0 #fff200;
+  }
+
+  .languageCat {
+    width: 86vw;
+    height: 180px;
+  }
+
+  .languageMadness h2 {
+    font-size: 36px;
+    text-shadow: 3px 3px 0 #fff, 5px 5px 0 #001c75;
+  }
+
+  .languageMadness p {
+    font-size: 18px;
+  }
+
+  .languageCaptcha {
+    width: 100%;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+    text-align: center;
   }
 }
